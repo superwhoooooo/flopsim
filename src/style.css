@@ -344,3 +344,7 @@ body.replay::after { content: ""; position: fixed; inset: 0; pointer-events: non
 body.touch #comboBox { bottom: 64px; } body.touch #comboBox .cb-total { font-size: 22px; }
 body.touch #heatBox { left: calc(96px + env(safe-area-inset-left)); top: 56px; transform: none; padding: 2px 8px; } body.touch #heatBox .hs { font-size: 15px; } body.touch #heatBox .hb { width: 44px; }
 body.touch #mgBox { left: calc(8px + env(safe-area-inset-left)); top: 200px; transform: none; font-size: 11px; min-width: 150px; }
+
+/* active mutators (J > Mutators) */
+#mutatorBadge { position: fixed; right: 10px; bottom: 10px; z-index: 5; padding: 3px 8px; border-radius: 10px; background: rgba(0,0,0,.45); font-size: 18px; pointer-events: none; display: none; }
+#mutatorBadge.on { display: block; }

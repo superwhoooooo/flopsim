@@ -265,6 +265,7 @@ async function main() {
       owner.lastHitByFriend = { id: source.id, t: game.time, weapon: weaponId };
       owner.foe = source.ragdoll; owner.foeUntil = game.time + 15;
     }
+    if (owner instanceof NPC) { stun *= game.fun.mutators.stunMul; strength *= game.fun.mutators.knockMul; }   // Glass Jaw mutator
     const ko = ragdoll.hit(part, dir, strength, stun, source);
     if (owner instanceof NPC) {
       owner.onHit(ko, byPlayer || byFriend ? 'player' : 'npc');

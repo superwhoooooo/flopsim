@@ -1,12 +1,13 @@
 // "Fun" add-ons, wired into the game through one object (game.fun):
 //   moves (flop / grab / tricks / slow-mo), gear, chaos (chains / heat / set pieces), progress (area challenges,
-//   home base, secrets, hidden room), multiplayer minigames, photo mode and instant replay.
+//   home base, secrets, hidden room), multiplayer minigames, photo mode and instant replay, mutators.
 import { Moves } from './moves.js';
 import { Gear, GEAR, GEAR_IDS } from './gear.js';
 import { Chaos } from './chaos.js';
 import { Progress, AREAS, CHALLENGES, areaOf } from './progress.js';
 import { Minigames } from './minigames.js';
 import { Photo, Replay } from './photo.js';
+import { Mutators } from './mutators.js';
 
 export class Fun {
   constructor(game) {
@@ -20,6 +21,7 @@ export class Fun {
     this.mg = new Minigames(game, this);
     this.photo = new Photo(game, this);
     this.replay = new Replay(game, this);
+    this.mutators = new Mutators(game, this);
     // world bits (order matters: set pieces first, they pick free spots the rest avoid)
     this.chaos.buildPieces();
     this.progress.build();
@@ -32,8 +34,8 @@ export class Fun {
 
   /** Physics frozen (photo mode or a replay): the main loop skips simulation steps. */
   get frozen() { return this.photo.active || this.replay.active; }
-  get timeScale() { return this.moves.timeScale; }
-  speedMul() { return this.gear.speedMul; }
+  get timeScale() { return this.moves.timeScale * this.mutators.timeScale; }
+  speedMul() { return this.gear.speedMul * this.mutators.speedMul; }
   jumpMul() { return this.gear.jumpMul; }
 
   _hookDiscovery() {
@@ -121,6 +123,7 @@ export class Fun {
   /** After physics. */
   postStep(dt) {
     this.chaos.step(dt);
+    this.mutators.step(dt);
     this.progress.step(dt);
     this.mg.step(dt);
     this.replay.record();
@@ -176,13 +179,14 @@ export class Fun {
   }
 
   // ---------------------------------------------------------------- save
-  serialize() { return { stats: this.stats, gear: this.gear.serialize(), progress: this.progress.serialize() }; }
+  serialize() { return { stats: this.stats, gear: this.gear.serialize(), progress: this.progress.serialize(), mutators: this.mutators.serialize() }; }
   load(d) {
     const D = this.game.discovery;
     if (D.feats.has('yeet10')) D.skins.add('giraffe');
     if (D.feats.has('combo6')) D.skins.add('blob');
     if (D.feats.has('combo3')) this.gear.owned.add('skates');
     if (!d || typeof d !== 'object') { this.gear.load({ owned: [...this.gear.owned] }); this.progress.backfill(); return; }
+    this.mutators.load(d.mutators);
     if (d.stats && typeof d.stats === 'object') this.stats = { ...this.stats, ...d.stats };
     this.gear.load({ ...(d.gear || {}), owned: [...(d.gear?.owned || []), ...this.gear.owned] });
     this.progress.load(d.progress);
