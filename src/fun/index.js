@@ -1,6 +1,6 @@
 // "Fun" add-ons, wired into the game through one object (game.fun):
 //   moves (flop / grab / tricks / slow-mo), gear, chaos (chains / heat / set pieces), progress (area challenges,
-//   home base, secrets, hidden room), multiplayer minigames, photo mode and instant replay, mutators.
+//   home base, secrets, hidden room), multiplayer minigames, photo mode and instant replay, mutators, physics toys.
 import { Moves } from './moves.js';
 import { Gear, GEAR, GEAR_IDS } from './gear.js';
 import { Chaos } from './chaos.js';
@@ -8,6 +8,7 @@ import { Progress, AREAS, CHALLENGES, areaOf } from './progress.js';
 import { Minigames } from './minigames.js';
 import { Photo, Replay } from './photo.js';
 import { Mutators } from './mutators.js';
+import { Toys } from './toys.js';
 
 export class Fun {
   constructor(game) {
@@ -22,8 +23,10 @@ export class Fun {
     this.photo = new Photo(game, this);
     this.replay = new Replay(game, this);
     this.mutators = new Mutators(game, this);
+    this.toys = new Toys(game, this);
     // world bits (order matters: set pieces first, they pick free spots the rest avoid)
     this.chaos.buildPieces();
+    this.toys.build();
     this.progress.build();
     this.progress.placeSecrets();
     this.gear.placeChests(Gear.defaultSpots(game.world, this.progress.room));
@@ -124,6 +127,7 @@ export class Fun {
   postStep(dt) {
     this.chaos.step(dt);
     this.mutators.step(dt);
+    this.toys.step(dt);
     this.progress.step(dt);
     this.mg.step(dt);
     this.replay.record();
@@ -131,6 +135,7 @@ export class Fun {
 
   update(dt, t) {
     this.gear.update(t);
+    this.toys.update();
     this.progress.update(t);
     this.mg.sync(t);
   }
@@ -142,6 +147,7 @@ export class Fun {
       const [done, n] = P.areaCount(a.id);
       label(`${a.name} ${done}/${n}`, X(a.x), Z(a.z) + 22, done === n ? '#8cff8c' : '#ffd6a0', 11);
     }
+    for (const t of this.toys.list) label(t.icon, X(t.x), Z(t.z), '#fff', 12);
     if (P.home) { dot(X(P.home.x), Z(P.home.z), 6, '#ff9ad5', '#fff'); label('HOME', X(P.home.x), Z(P.home.z) - 12, '#ff9ad5', 11); }
     for (const c of this.gear.chests) if (this.gear.owned.has(c.id)) continue; // chests stay secret on the map
     const hill = this.mg.cur?.kind === 'hill' && this.mg.cur.hill;

@@ -23,6 +23,11 @@ export const FEATS = [
   { id: 'giverko', name: 'Biting the Hand', hint: 'Bonk someone who trusted you.', pts: 50, secret: true, done: 'Knocked out a quest giver.' },
   { id: 'fivehit', name: 'Five in One', hint: 'Knock out 5 people with a single hit. Unlocks a new skin!', pts: 200 },
   { id: 'spin', name: 'Human Tornado', hint: 'Spin (hold R) for 8 seconds without stopping.', pts: 75 },
+  // ---- toys ----
+  { id: 'boing', name: 'Boing Boing Boing', hint: 'Bounce 5 times in a row on a trampoline.', pts: 75 },
+  { id: 'cannonball', name: 'Human Cannonball', hint: 'Step on a launch pad.', pts: 50 },
+  { id: 'skijump', name: 'Eddie the Flopper', hint: 'Fly 30 m off the ski jump.', pts: 100 },
+  { id: 'dizzy', name: 'Spin Cycle', hint: 'Ride the merry-go-round until it flings you off.', pts: 75 },
   // ---- cars ----
   { id: 'carboom', name: 'Insurance Fraud', hint: 'Blow up a car while you are driving it.', pts: 50 },
   { id: 'hitrun', name: 'Rush Hour', hint: 'Knock out 3 people with a car in one drive.', pts: 100 },
